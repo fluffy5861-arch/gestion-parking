@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion Parking Live</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .progress-ring { transition: stroke-dashoffset 0.35s; transform: rotate(-90deg); transform-origin: 50% 50%; }
+    </style>
+</head>
+<body class="bg-slate-900 text-white font-sans min-h-screen flex items-center justify-center">
+
+    <div class="bg-slate-800 p-8 rounded-3xl shadow-2xl w-full max-w-md border border-slate-700">
+        <h1 class="text-2xl font-bold text-center mb-6 text-blue-400">Statut du Parking</h1>
+
+        <div class="relative flex items-center justify-center mb-8">
+            <svg class="w-48 h-48">
+                <circle class="text-slate-700" stroke-width="12" stroke="currentColor" fill="transparent" r="80" cx="96" cy="96"/>
+                <circle id="progress-bar" class="text-blue-500 progress-ring" stroke-width="12" stroke-dasharray="502.6" stroke-dashoffset="502.6" stroke-linecap="round" stroke="currentColor" fill="transparent" r="80" cx="96" cy="96"/>
+            </svg>
+            <div class="absolute text-center">
+                <span id="count" class="text-5xl font-extrabold block">0</span>
+                <span class="text-slate-400 text-sm uppercase tracking-widest">Places Libres</span>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4 text-center">
+            <div class="bg-slate-700 p-4 rounded-2xl">
+                <p class="text-slate-400 text-xs mb-1">Total</p>
+                <p id="total-capacity" class="text-xl font-bold">120</p>
+            </div>
+            <div class="bg-slate-700 p-4 rounded-2xl">
+                <p class="text-slate-400 text-xs mb-1">Occupation</p>
+                <p id="percent" class="text-xl font-bold text-green-400">0%</p>
+            </div>
+        </div>
+
+        <button onclick="updateParking()" class="mt-8 w-full bg-blue-600 hover:bg-blue-500 py-3 rounded-xl font-semibold transition-all">
+            Actualiser les données
+        </button>
+    </div>
+
+    <script>
+        const totalPlaces = 20;
+let placesOccupees = 5; // On commence avec quelques voitures pour le test
+
+function mettreAJourAffichage() {
+    const placesLibres = totalPlaces - placesOccupees;
+    
+    // Mise à jour des textes
+    document.getElementById('count').innerText = placesLibres;
+    
+    // Calcul du pourcentage d'occupation
+    const percent = Math.round((placesOccupees / totalPlaces) * 100);
+    const percentElement = document.getElementById('percent');
+    percentElement.innerText = percent + "%";
+
+    // Animation de la barre circulaire
+    const circle = document.getElementById('progress-bar');
+    // La circonférence est de 502.6
+    const offset = 502.6 - (placesLibres / totalPlaces) * 502.6;
+    circle.style.strokeDashoffset = offset;
+
+    // Gestion des couleurs d'alerte
+    if (placesLibres <= 5) {
+        circle.className = "text-red-500 progress-ring"; // Presque plein
+        percentElement.classList.add('text-red-500');
+    } else if (placesLibres <= 20) {
+        circle.className = "text-orange-500 progress-ring"; // Bientôt plein
+    } else {
+        circle.className = "text-blue-500 progress-ring"; // Beaucoup de place
+    }
+}
+
+// --- Fonctions de Détection ---
+
+function vehiculeEntre() {
+    if (placesOccupees < totalPlaces) {
+        placesOccupees++;
+        console.log("Véhicule détecté : Entrée");
+        mettreAJourAffichage();
+    } else {
+        alert("Parking complet !");
+    }
+}
+
+function vehiculeSort() {
+    if (placesOccupees > 0) {
+        placesOccupees--;
+        console.log("Véhicule détecté : Sortie");
+        mettreAJourAffichage();
+    }
+}
+
+// Initialisation au chargement
+mettreAJourAffichage();
+    </script>
+</body>
+</html>
